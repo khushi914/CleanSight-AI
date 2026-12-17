@@ -1,7 +1,18 @@
 import sqlite3
+import os
 from pathlib import Path
 
-DB = Path(__file__).resolve().parent.parent / "cleansight.db"
+# Use persistent storage on Render.
+# If running locally, use the backend folder.
+BASE = Path(__file__).resolve().parent.parent
+
+STORAGE_DIR = Path(os.getenv("STORAGE_DIR", str(BASE)))
+
+# Create storage directory if it does not exist
+STORAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+# Database location
+DB = STORAGE_DIR / "cleansight.db"
 
 
 def connect():
@@ -33,7 +44,9 @@ def init_db():
         # Safely add AI column to existing databases
         columns = [
             row["name"]
-            for row in c.execute("PRAGMA table_info(reports)").fetchall()
+            for row in c.execute(
+                "PRAGMA table_info(reports)"
+            ).fetchall()
         ]
 
         if "ai_results" not in columns:
@@ -41,4 +54,4 @@ def init_db():
                 "ALTER TABLE reports ADD COLUMN ai_results TEXT DEFAULT NULL"
             )
 
-    print("Database initialized successfully!")
+    print(f"Database initialized successfully at: {DB}")

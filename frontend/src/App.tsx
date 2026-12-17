@@ -6,7 +6,7 @@ import {
   UploadCloud
 } from 'lucide-react';
 
-const API = 'http://127.0.0.1:8000';
+const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
 type Detection = {
   object: string;
@@ -39,7 +39,6 @@ type Report = {
 };
 
 export default function App() {
-
   const [reports, setReports] = useState<Report[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -120,7 +119,6 @@ export default function App() {
 
   // Submit report and automatically run AI analysis
   async function submit(e: React.FormEvent) {
-
     e.preventDefault();
 
     if (!image || !title.trim()) {
@@ -142,7 +140,6 @@ export default function App() {
     if (lon) d.append('longitude', lon);
 
     try {
-
       const r = await fetch(API + '/api/reports', {
         method: 'POST',
         body: d
@@ -165,11 +162,9 @@ export default function App() {
       setLon('');
 
     } catch (e) {
-
       setError(
         e instanceof Error ? e.message : 'Request failed'
       );
-
     } finally {
       setBusy(false);
     }
@@ -177,7 +172,6 @@ export default function App() {
 
   // Update report status
   async function status(id: number, s: string) {
-
     const r = await fetch(
       `${API}/api/reports/${id}/status`,
       {
@@ -199,7 +193,6 @@ export default function App() {
   }
 
   return (
-
     <div className="shell">
 
       <aside>
@@ -356,10 +349,10 @@ export default function App() {
                 {preview
                   ? <img src={preview} alt="Selected waste" />
                   : <>
-                      <UploadCloud />
-                      <b>Choose an image</b>
-                      <small>JPG, PNG or WEBP</small>
-                    </>
+                    <UploadCloud />
+                    <b>Choose an image</b>
+                    <small>JPG, PNG or WEBP</small>
+                  </>
                 }
 
                 <input
@@ -452,7 +445,11 @@ export default function App() {
                       <article key={r.id}>
 
                         <img
-                          src={r.image_url}
+                          src={
+                            r.image_url.startsWith('http')
+                              ? r.image_url
+                              : `${API}${r.image_url}`
+                          }
                           alt={r.title}
                         />
 
@@ -574,6 +571,5 @@ export default function App() {
       </main>
 
     </div>
-
   );
 }
